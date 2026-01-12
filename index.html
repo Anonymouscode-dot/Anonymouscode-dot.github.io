@@ -1,0 +1,468 @@
+cd "C:\Users\pc\Desktop\JAMESJNR & JAMES SONS BUSINESS COMPANY LIMITED (KASANGA & SONS-TRADERS-LIMITED)"
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAMESJNR & JAMES SONS BUSINESS</title>
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Arial,Helvetica,sans-serif}
+body{background:#f5f7fa;color:#333}
+header{background:linear-gradient(135deg,#0066ff,#00d4ff);color:#fff;padding:3rem 1rem;text-align:center}
+header h1{font-size:2rem;margin-bottom:0.5rem}
+header p{font-size:1rem}
+nav{background:#004aad;display:flex;flex-wrap:wrap;justify-content:center;padding:.8rem}
+nav a{color:#fff;text-decoration:none;margin:.5rem 1rem;font-size:.9rem;font-weight:bold}
+nav a:hover{color:#ffeb3b}
+section{padding:3rem 1rem;max-width:1100px;margin:auto}
+h2{text-align:center;margin-bottom:2rem;color:#004aad}
+
+/* Services */
+#services ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1.2rem;list-style:none}
+#services li{background:#fff;border-radius:14px;overflow:hidden;box-shadow:0 4px 12px rgba(0,0,0,.15)}
+.service-images{display:flex;gap:4px}
+.service-images img{width:33.33%;height:120px;object-fit:cover}
+.service-title{padding:1rem;text-align:center;font-weight:bold;background:#eaf3ff}
+
+/* Forms */
+form,.box{background:#fff;padding:2rem;border-radius:12px;box-shadow:0 4px 12px rgba(0,0,0,.15);max-width:600px;margin:1.5rem auto}
+label{display:block;margin:.8rem 0 .3rem}
+input,select,textarea{width:100%;padding:.7rem;border-radius:6px;border:1px solid #ccc}
+button{margin-top:1rem;width:100%;padding:.9rem;background:#0066ff;color:#fff;border:none;border-radius:8px;font-size:1rem;cursor:pointer}
+button:hover{background:#004aad}
+.pending{color:#ff9800;font-weight:bold}
+.paid{color:#4caf50;font-weight:bold}
+
+/* Admin & Payment */
+#payment,#login,#admin,#subservices,#orderHistory,#analytics{display:none}
+footer{background:#004aad;color:#fff;text-align:center;padding:1.2rem;margin-top:3rem}
+.order{border-bottom:1px solid #ddd;padding:1rem 0}
+.backBtn{margin-top:1rem;background:#ccc;color:#000}
+</style>
+</head>
+
+<body>
+
+<header>
+<h1>JAMESJNR & JAMES SONS BUSINESS COMPANY LIMITED</h1>
+<p>All services in one place</p>
+</header>
+
+<nav>
+<a href="#services" onclick="showSection('services')">Services</a>
+<a href="#orders" onclick="showSection('orders')">Orders</a>
+<a href="#" onclick="showLogin()">Admin</a>
+</nav>
+
+<!-- SERVICES -->
+<section id="services">
+<h2>Our Services</h2>
+<ul id="servicesList"></ul>
+</section>
+
+<!-- SUBSERVICES -->
+<section id="subservices">
+<h2>Sub Services</h2>
+<ul id="subservicesList"></ul>
+<button class="backBtn" onclick="showSection('services')">Back to Services</button>
+</section>
+
+<!-- ORDER -->
+<section id="orders">
+<h2>Place an Order</h2>
+<form onsubmit="placeOrder(event)">
+<label>Name</label>
+<input id="name" required>
+<label>Phone</label>
+<input id="phone" required>
+<label>Service</label>
+<select id="serviceSelect" onchange="loadSubservices(this.value)"></select>
+<label>Sub-Service</label>
+<select id="subserviceSelect"></select>
+<label>Details</label>
+<textarea id="details"></textarea>
+<button>Submit Order</button>
+</form>
+</section>
+
+<!-- PAYMENT -->
+<div id="payment" class="box">
+<h3>Pay for Your Order</h3>
+<p><b>Service:</b> <span id="pService"></span></p>
+<p><b>Sub-Service:</b> <span id="pSubService"></span></p>
+<p><b>Amount:</b> KES <span id="pAmount"></span></p>
+<label>M-Pesa Phone</label>
+<input id="mpesaPhone">
+<button onclick="payMpesa()">Pay Now</button>
+<p id="payStatus" class="pending">Pending Payment</p>
+<button class="backBtn" onclick="showSection('orders')">Back to Orders</button>
+</div>
+
+<!-- ADMIN LOGIN -->
+<section id="login">
+<h2>Admin 
+<h3>Update Service Images</h3>
+<label>Select Service:</label>
+<select id="adminServiceSelect" onchange="loadAdminImageInputs()"></select>
+<div id="adminImageInputs"></div>
+<button onclick="saveAdminImages()">Save Images</button>
+
+<form onsubmit="adminLogin(event)">
+<input id="user" placeholder="Username" required>
+<input id="pass" type="password" placeholder="Password" required>
+<button>Login</button>
+</form>
+<button class="backBtn" onclick="showSection('services')">Back</button>
+</section>
+
+<!-- ADMIN DASHBOARD -->
+<section id="admin">
+<h2>Admin Dashboard</h2>
+<button class="backBtn" onclick="showSection('services')">Back</button>
+<div id="ordersList"></div>
+<h3>Analytics</h3>
+<div id="analytics"></div>
+<h3>Order History</h3>
+<div id="orderHistory"></div>
+</section>
+
+<footer>
+<p>© 2026 JAMESJNR & JAMES SONS BUSINESS COMPANY LIMITED</p>
+</footer>
+
+<script>
+// ----- DATA -----
+let servicesData = [
+  {id:1, name:"Web Design & Development", images:["https://images.unsplash.com/photo-1498050108023-c5249f4df085","https://images.unsplash.com/photo-1587620962725-abab7fe55159","https://images.unsplash.com/photo-1518770660439-4636190af475"], sub:["Landing Page","E-commerce","Portfolio"]},
+  {id:2, name:"Graphic Design", images:["https://images.unsplash.com/photo-1545235617-9465d2a55698","https://images.unsplash.com/photo-1626785774573-4b799315345d","https://images.unsplash.com/photo-1618005198919-d3d4b5a92ead"], sub:["Logo","Flyers","Posters"]},
+  {id:3, name:"Salon Services", images:["https://images.unsplash.com/photo-1600334129128-685c5582fd35","https://images.unsplash.com/photo-1621605810052-809a8d6b34db","https://images.unsplash.com/photo-1605497788044-5a32c7078486"], sub:["Haircut","Manicure","Pedicure"]},
+  {id:4, name:"Kinyozi / Barbershop", images:["https://images.unsplash.com/photo-1599351431613-18ef1fdd27e1","https://images.unsplash.com/photo-1622296089863-43d68fbc7a48","https://images.unsplash.com/photo-1595476108010-b4d1f102b1b1"], sub:["Beard Trim","Haircut","Shave"]},
+  {id:5, name:"Car Wash", images:["https://images.unsplash.com/photo-1597008641621-bb7c1c1a4d3b","https://images.unsplash.com/photo-1601584115197-04ecc0da31d7","https://images.unsplash.com/photo-1542362567-b07e54358753"], sub:["Exterior","Interior","Full Service"]}
+];
+
+let orders = [];
+let currentOrder = null;
+let adminUser = "JAMES TITUS", adminPass = "15031402";
+
+// ----- FUNCTIONS -----
+function showSection(id){
+  ["services","subservices","orders","payment","login","admin"].forEach(sec=>document.getElementById(sec).style.display="none");
+  document.getElementById(id).style.display="block";
+}
+
+function loadServices(){
+  let ul = document.getElementById("servicesList");
+  ul.innerHTML="";
+  servicesData.forEach(s=>{
+    let li = document.createElement("li");
+    li.innerHTML=`<div class="service-images">
+      ${s.images.map(i=>`<img src="${i}">`).join("")}
+      </div>
+      <div class="service-title">${s.name}</div>`;
+    li.onclick=()=>showSubservices(s.id);
+    ul.appendChild(li);
+  });
+
+  // populate order service select
+  let sel = document.getElementById("serviceSelect");
+  sel.innerHTML="";
+  servicesData.forEach(s=>sel.innerHTML+=`<option value="${s.id}">${s.name}</option>`);
+  loadSubservices(sel.value);
+}
+
+function showSubservices(serviceId){
+  showSection("subservices");
+  let service = servicesData.find(s=>s.id==serviceId);
+  let ul = document.getElementById("subservicesList");
+  ul.innerHTML="";
+  service.sub.forEach(sub=>ul.innerHTML+=`<li>${sub}</li>`);
+}
+
+function loadSubservices(serviceId){
+  let service = servicesData.find(s=>s.id==serviceId);
+  let sel = document.getElementById("subserviceSelect");
+  sel.innerHTML="";
+  service.sub.forEach(sub=>sel.innerHTML+=`<option>${sub}</option>`);
+}
+
+function placeOrder(e){
+  e.preventDefault();
+  let order={
+    name: document.getElementById("name").value,
+    phone: document.getElementById("phone").value,
+    service: servicesData.find(s=>s.id==document.getElementById("serviceSelect").value).name,
+    subservice: document.getElementById("subserviceSelect").value,
+    details: document.getElementById("details").value,
+    amount:1000,
+    status:"Pending",
+    time:new Date().toLocaleString()
+  };
+  orders.push(order);
+  currentOrder = orders.length-1;
+
+  document.getElementById("pService").textContent=order.service;
+  document.getElementById("pSubService").textContent=order.subservice;
+  document.getElementById("pAmount").textContent=order.amount;
+  document.getElementById("mpesaPhone").value=order.phone;
+  document.getElementById("payStatus").textContent="Pending Payment";
+  document.getElementById("payStatus").className="pending";
+
+  showSection("payment");
+  e.target.reset();
+}
+
+function payMpesa(){
+  orders[currentOrder].status="Paid";
+  document.getElementById("payStatus").textContent="Paid via M-Pesa";
+  document.getElementById("payStatus").className="paid";
+  loadOrdersList();
+}
+
+function showLogin(){
+  showSection("login");
+}
+
+function adminLogin(e){
+  e.preventDefault();
+  if(document.getElementById("user").value===adminUser && document.getElementById("pass").value===adminPass){
+    showSection("admin");
+    loadOrdersList();
+    loadAnalytics();
+  }else{
+    alert("Wrong login");
+  }
+// Populate service dropdown in admin
+function loadAdminServiceSelect(){
+    let sel = document.getElementById("adminServiceSelect");
+    sel.innerHTML = "";
+    servicesData.forEach(s => {
+        sel.innerHTML += `<option value="${s.id}">${s.name}</option>`;
+    });
+    loadAdminImageInputs(); // load inputs for first service
+}
+
+// Load current image URLs into inputs
+function loadAdminImageInputs(){
+    let serviceId = document.getElementById("adminServiceSelect").value;
+    let service = servicesData.find(s => s.id == serviceId);
+    let container = document.getElementById("adminImageInputs");
+    container.innerHTML = "";
+    service.images.forEach((img, i) => {
+        container.innerHTML += `
+            <label>Image ${i+1} URL:</label>
+            <input type="text" value="${img}" data-index="${i}" />
+        `;
+    });
+}
+
+// Save the updated images
+function saveAdminImages(){
+    let serviceId = document.getElementById("adminServiceSelect").value;
+    let service = servicesData.find(s => s.id == serviceId);
+    let inputs = document.querySelectorAll("#adminImageInputs input");
+    inputs.forEach(input => {
+        let idx = input.getAttribute("data-index");
+        service.images[idx] = input.value; // update in memory
+    });
+    alert("Images updated!");
+    loadServices(); // refresh services section to reflect new images
+}
+
+// Initialize admin image editing when admin section loads
+document.getElementById("admin").addEventListener("mouseenter", loadAdminServiceSelect);
+
+}
+
+function loadOrdersList(){
+  let container=document.getElementById("ordersList");
+  container.innerHTML="";
+  orders.forEach(o=>{
+    container.innerHTML+=`<div class="order"><b>${o.service} - ${o.subservice}</b><br>${o.name} | ${o.phone}<br><span class="${o.status==='Paid'?'paid':'pending'}">${o.status}</span> | ${o.time}</div>`;
+  });
+
+  // Order history
+  let hist=document.getElementById("orderHistory");
+  hist.innerHTML=orders.map(o=>`<div class="order"><b>${o.service} - ${o.subservice}</b> | ${o.name} | ${o.phone} | ${o.status} | ${o.time}</div>`).join("");
+}
+
+function loadAnalytics(){
+  let total = orders.length;
+  let paid = orders.filter(o=>o.status==='Paid').length;
+  let pending = total-paid;
+  document.getElementById("analytics").innerHTML=`Total Orders: ${total} | Paid: ${paid} | Pending: ${pending}`;
+}
+
+// ----- INIT -----
+loadServices();
+showSection("services");
+
+</script>
+</body>
+</html>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+<link rel="stylesheet" href="style.css">
+<script src="script.js"></script>
+<h1>HELLO,TeeTech Company and Actual Intelligence Agency are  Digital Web3 professional developers with skills in All fields of web development including basics such as HTML, CSS, and JavaScript.
+We build simple professinal, responsive websites and systems and system updates continuously improving technology
+skills by building real projects.👋</h1>
+<h3>A Web Developer</h>
+<p>Email: <15>tituskiokojames@gmail.com</150></p>
+<p>GitHub: <1>github.com/tituskikojames</$150,314,020,000,000></p>
+<!-- SERVICES -->
+<section class="section gray">
+  <h2>Services & Packages</h2>
+
+  <div class="projects">
+    <div class="card">
+      <h3>Basic Website</h3>
+      <p>1–3 pages website (HTML & CSS)</p>
+      <p><strong>KES 59,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+
+    <div class="card">
+      <h3>Business Website</h3>
+      <p>Multi-page responsive website</p>
+      <p><strong>KES 121,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+
+    <div class="card">
+      <h3>Web Application</h3>
+      <p>Frontend web app with JavaScript</p>
+      <p><strong>KES 250,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+  </div>
+</section>
+<section id="contact" class="section">
+  <h2>Place an Order</h2>
+
+  <form class="order-form">
+    <input type="text" placeholder="Client Name" required>
+    <input type="email" placeholder="Email Address" required>
+    <select required>
+      <option value="">Select Package</option>
+      <option>Basic Website</option>
+      <option>Business Website</option>
+      <option>Web Application</option>
+    </select>
+    <textarea placeholder="Project Description" required></textarea>
+    <button class="btn" type="submit">Submit Order</button>
+  </form>
+</section>
+<section class="section gray">
+  <h2>Services & Packages</h2>
+
+  <div class="projects">
+
+    <div class="card">
+      <img src="images/basic.jpg" alt="Basic Website">
+      <h3>Basic Website</h3>
+      <p>1–3 page website for individuals</p>
+      <p><strong>KES 83,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+
+    <div class="card">
+      <img src="images/business.jpg" alt="Business Website">
+      <h3>Business Website</h3>
+      <p>Professional multi-page business site</p>
+      <p><strong>KES 221,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+
+    <div class="card">
+      <img src="images/webapp.jpg" alt="Web Application">
+      <h3>Web Application</h3>
+      <p>Interactive frontend web app</p>
+      <p><strong>KES 350,000</strong></p>
+      <button class="btn">Order Now</button>
+    </div>
+
+  </div>
+</section>
+<section class="section gray" id="shop">
+  <h2>Clothing & Shoes Shop (Driven by Customer Needs)</h2>
+
+  <div class="projects">
+
+    <!-- CLOTHING -->
+    <div class="card">
+      <img src="images clothing.jpg" alt="Clothing Shop">
+      <h3>Clothing Shop</h3>
+      <p>T-Shirts, Hoodies, Jackets</p>
+      <button class="btn" onclick="openShop('Clothing')">View Shop</button>
+    </div>
+
+    <!-- SHOES -->
+    <div class="card">
+      <img src="images shoes.jpg" alt="Shoes Shop">
+      <h3>Shoes Shop</h3>
+      <p>Sneakers, Boots, Official Shoes</p>
+      <button class="btn" onclick="openShop('Shoes')">View Shop</button>
+    </div>
+
+  </div>
+</section>
+<section class="section" id="orderFlow">
+  <h2>Order Process</h2>
+
+  <ol class="steps">
+    <li>Select Category</li>
+    <li>Choose Product</li>
+    <li>Select Size / Options</li>
+    <li>Confirm Order</li>
+    <li>Order Status</li>
+  </ol>
+</section>
+<section class="section gray">
+  <h2>Orders Dashboard (DRIVEN BY CUSTOMER NEEDS)</h2>
+
+  <div class="projects">
+
+    <div class="card">
+      <h3>Pending Orders</h3>
+      <p>$987,958,786,000,000 Orders Waiting Payment</p>
+      <span class="status pending">Pending</span>
+    </div>
+
+    <div class="card">
+      <h3>Paid Orders</h3>
+      <p>$200,000,000,000,000 Orders Completed</p>
+      <span class="status paid">Paid</span>
+    </div>
+
+    <div class="card">
+      <h3>Previous Orders</h3>
+      <p>Order History Available</p>
+      <span class="status done">Completed</span>
+    </div>
+
+  </div>
+</section>
+<section class="section">
+  <h2>Current Offers</h2>
+
+  <div class="projects">
+    <div class="card">
+      <h3>New Clients Offer</h3>
+      <p>10% OFF first order</p>
+    </div>
+
+    <div class="card">
+      <h3>Bundle Offer</h3>
+      <p>Buy 2 items, get 1 FREE</p>
+      <P>Shop $600,get 20% Discount<p/>
+    </div>
+  </div>
+</section>
+
+
+
+
+
+
+
